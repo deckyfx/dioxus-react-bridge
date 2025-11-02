@@ -1,0 +1,23 @@
+# Source files (users get compiled output)
+src/
+tsconfig.json
+
+# Development files
+.gitignore
+*.log
+.DS_Store
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# Testing
+coverage/
+.nyc_output/
+
+# Keep these in npm package:
+# - dist/ (build output)
+# - README.md
+# - LICENSE
+# - package.json

@@ -1,0 +1,58 @@
+{
+  "name": "@deckyfx/dioxus-react-bridge",
+  "version": "0.1.0",
+  "description": "React hooks and components for Dioxus IPC communication - lightweight bridge between React and Rust",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "bun run bundle.ts",
+    "build:npm": "tsc",
+    "clean": "rm -rf dist",
+    "prepublishOnly": "bun run clean && bun run build:npm"
+  },
+  "peerDependencies": {
+    "react": ">=16.8.0",
+    "react-dom": ">=16.8.0"
+  },
+  "devDependencies": {
+    "react": ">=16.8.0",
+    "react-dom": ">=16.8.0",
+    "@types/react": ">=16.8.0",
+    "@types/react-dom": ">=16.8.0",
+    "typescript": "^5.0.0"
+  },
+  "keywords": [
+    "dioxus",
+    "react",
+    "ipc",
+    "rust",
+    "webview",
+    "bridge",
+    "electron-alternative",
+    "tauri-alternative",
+    "desktop-app"
+  ],
+  "author": "decky",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/deckyfx/dioxus-react-bridge.git"
+  },
+  "bugs": {
+    "url": "https://github.com/deckyfx/dioxus-react-bridge/issues"
+  },
+  "homepage": "https://github.com/deckyfx/dioxus-react-bridge#readme",
+  "license": "MIT"
+}
