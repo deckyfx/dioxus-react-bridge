@@ -1,6 +1,6 @@
 {
   "name": "@deckyfx/dioxus-react-bridge",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "React hooks and components for Dioxus IPC communication - lightweight bridge between React and Rust",
   "type": "module",
   "main": "./dist/index.js",
@@ -12,7 +12,9 @@
       "require": "./dist/index.js"
     },
     "./global": {
-      "types": "./dist/global.d.ts"
+      "types": "./dist/global.d.ts",
+      "import": "./dist/global.js",
+      "require": "./dist/global.js"
     },
     "./build": {
       "types": "./dist/build/index.d.ts",
@@ -42,7 +44,7 @@
     "@types/react-dom": ">=16.8.0",
     "react": ">=16.8.0",
     "react-dom": ">=16.8.0",
-    "typescript": "^5.0.0"
+    "typescript": "^5.9.3"
   },
   "keywords": [
     "dioxus",

@@ -1,20 +1,19 @@
 /**
  * Global Type Declarations for Dioxus React Bridge
  *
- * Import this file in your project to get global type definitions
- * for window.dioxusBridge and all Dioxus-injected APIs.
+ * This file provides type definitions for Dioxus-injected browser APIs.
+ * Import this file to get TypeScript support for window.dioxusBridge and related APIs.
  *
  * @example
  * ```typescript
- * // Option 1: Import in your entry file (recommended)
+ * // Import in your entry file for type safety
  * import '@deckyfx/dioxus-react-bridge/global';
  *
- * // Option 2: Add to tsconfig.json
- * {
- *   "compilerOptions": {
- *     "types": ["@deckyfx/dioxus-react-bridge/global"]
- *   }
- * }
+ * // Now you can use window.dioxusBridge with full TypeScript support
+ * const response = await window.dioxusBridge.request({
+ *   method: 'POST',
+ *   path: '/api/greeting',
+ * });
  * ```
  *
  * After importing, you can use window.dioxusBridge without manual declarations:

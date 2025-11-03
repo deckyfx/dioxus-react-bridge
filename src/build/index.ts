@@ -64,7 +64,23 @@ export interface DioxusBuildConfig {
   target?: 'browser' | 'bun' | 'node';
 
   /**
-   * Tailwind CSS configuration
+   * Tailwind CSS configuration (optional)
+   *
+   * Note: Tailwind CSS v4 is typically handled automatically via @import "tailwindcss" in your CSS files.
+   * You usually don't need this option for v4. This is mainly for Tailwind v3 or custom processing needs.
+   *
+   * @example
+   * ```typescript
+   * // Tailwind v3
+   * tailwind: {
+   *   input: './src/App.css',
+   *   output: './src/App.processed.css',
+   *   options: '--minify'
+   * }
+   *
+   * // Tailwind v4 - Usually not needed, just use @import in CSS:
+   * // @import "tailwindcss";
+   * ```
    */
   tailwind?: {
     /**
@@ -202,9 +218,30 @@ export async function buildForDioxus(config: DioxusBuildConfig = {}): Promise<vo
         console.warn(`⚠️  Tailwind input file not found: ${tailwindInput}`);
         console.warn('   Skipping Tailwind processing...');
       } else {
-        const { $ } = await import('bun');
-        await $`bunx tailwindcss -i ${tailwindInput} -o ${tailwindOutput} ${tailwindOptions.split(' ')}`;
-        logVerbose('✓ Tailwind CSS processed');
+        try {
+          // Try to detect Tailwind version
+          const { $ } = await import('bun');
+
+          // Check if tailwindcss v4 is installed (uses @tailwindcss/cli package)
+          const hasTailwindV4 = existsSync('./node_modules/@tailwindcss/cli');
+
+          if (hasTailwindV4) {
+            // Tailwind v4: Use @tailwindcss/cli
+            logVerbose('Detected Tailwind CSS v4');
+            await $`bunx @tailwindcss/cli -i ${tailwindInput} -o ${tailwindOutput} ${tailwindOptions.split(' ')}`;
+          } else {
+            // Tailwind v3: Use tailwindcss
+            logVerbose('Using Tailwind CSS v3 CLI');
+            await $`bunx tailwindcss -i ${tailwindInput} -o ${tailwindOutput} ${tailwindOptions.split(' ')}`;
+          }
+          logVerbose('✓ Tailwind CSS processed');
+        } catch (error: any) {
+          // If Tailwind CLI fails, provide helpful error message
+          console.warn(`⚠️  Tailwind CSS processing failed: ${error.message}`);
+          console.warn('   Note: Tailwind CSS v4 uses @import "tailwindcss" directly in CSS.');
+          console.warn('   You can skip the tailwind config option and let Bun handle it automatically.');
+          console.warn('   Continuing with build...');
+        }
       }
     }
 
