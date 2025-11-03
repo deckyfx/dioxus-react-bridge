@@ -12,6 +12,8 @@ React hooks and components for seamless IPC communication with Dioxus Rust backe
 - ✅ **Streaming Tasks** - Progress tracking and chunked data transfer for long-running operations
 - ✅ **Zero Runtime Dependencies** - Lightweight EventEmitter replaces RxJS (~50-80KB saved)
 - ✅ **TypeScript First** - Full type safety with comprehensive type definitions
+- ✅ **Global Type Definitions** - Complete types for all Dioxus-injected APIs (`window.dioxusBridge`, `window.ipc`, etc.)
+- ✅ **Build Utility** - Configurable build tool with Tailwind support, watch mode, and auto-copy to Dioxus assets
 - ✅ **React Hooks** - Idiomatic React patterns with hooks for all IPC operations
 - ✅ **Platform Agnostic** - Works on desktop (webview), web (WASM), and mobile
 
@@ -30,10 +32,36 @@ yarn add dioxus-react-bridge react react-dom
 
 ## Quick Start
 
-### 1. Wrap Your App
+### 1. TypeScript Setup (Recommended)
+
+Import global type definitions in your entry file for full TypeScript support of Dioxus-injected APIs:
 
 ```tsx
-import { IPCReady, RustIPCProvider } from 'dioxus-react-bridge';
+// src/index.tsx or src/main.tsx
+import '@deckyfx/dioxus-react-bridge/global';
+```
+
+This provides complete type definitions for:
+- `window.dioxusBridge` - Main IPC bridge
+- `window.ipc` - Low-level IPC channel
+- `window.interpreter` - Dioxus virtual DOM interpreter
+- `window.showDXToast()`, `window.scheduleDXToast()`, `window.closeDXToast()` - Toast notifications
+
+**Alternative: Add to tsconfig.json**
+
+```json
+{
+  "compilerOptions": {
+    "types": ["@deckyfx/dioxus-react-bridge/global"]
+  }
+}
+```
+
+### 2. Wrap Your App
+
+```tsx
+import { IPCReady, RustIPCProvider } from '@deckyfx/dioxus-react-bridge';
+import '@deckyfx/dioxus-react-bridge/global'; // TypeScript types
 
 function App() {
   return (
@@ -46,10 +74,10 @@ function App() {
 }
 ```
 
-### 2. Make IPC Calls
+### 3. Make IPC Calls
 
 ```tsx
-import { useRustIPC } from 'dioxus-react-bridge';
+import { useRustIPC } from '@deckyfx/dioxus-react-bridge';
 
 function Calculator() {
   const { fetch } = useRustIPC();
@@ -69,15 +97,31 @@ function Calculator() {
 }
 ```
 
-### 3. Listen to Rust Events
+### 4. Listen to Rust Events
 
 ```tsx
-import { useRustEventListener } from 'dioxus-react-bridge';
+import { useRustEventListener } from '@deckyfx/dioxus-react-bridge';
 
 function HeartbeatMonitor() {
   const heartbeat = useRustEventListener<{ count: number }>('rust:heartbeat');
 
   return <div>Heartbeat: {heartbeat?.count || 'Waiting...'}</div>;
+}
+```
+
+### 5. Direct Access to Dioxus APIs (with Types!)
+
+```tsx
+// Thanks to global types, you get full IntelliSense and type checking
+async function loadAsset() {
+  // window.dioxusBridge is fully typed
+  const response = await window.dioxusBridge.fetch('ipc://assets/image');
+  console.log(response.body);
+}
+
+function showNotification() {
+  // Toast functions are fully typed
+  window.showDXToast?.('Success', 'Operation completed!', 'success', 3000);
 }
 ```
 
@@ -152,9 +196,10 @@ bun add -d @types/react @types/react-dom typescript
 Create `src/index.tsx`:
 
 ```tsx
-import React from 'react';
+import React, { useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { IPCReady, RustIPCProvider, useRustIPC } from 'dioxus-react-bridge';
+import { IPCReady, RustIPCProvider, useRustIPC } from '@deckyfx/dioxus-react-bridge';
+import '@deckyfx/dioxus-react-bridge/global'; // Import global types
 
 function App() {
   const { fetch } = useRustIPC();
@@ -187,25 +232,44 @@ if (root) {
 
 ### Step 6: Build React Bundle
 
-Create `build.ts`:
+Create `build.ts` using the built-in build utility:
 
 ```typescript
-import { readFileSync, writeFileSync } from 'fs';
+import { buildForDioxus } from '@deckyfx/dioxus-react-bridge/build';
 
-// Bundle with Bun
-const result = await Bun.build({
-  entrypoints: ['./src/index.tsx'],
+await buildForDioxus({
+  // Entry point for your React app
+  entrypoint: './src/index.tsx',
+
+  // Where to output the bundle
   outdir: './dist',
-  minify: true,
-  target: 'browser',
-  loader: {
-    '.png': 'dataurl',
-    '.svg': 'dataurl',
-    '.css': 'text',
-  },
-});
 
-console.log('✓ React app bundled successfully');
+  // Path to your Dioxus app's assets directory
+  dioxusAssetsPath: '../my-dioxus-app/assets/react',
+
+  // Minify the output
+  minify: true,
+
+  // Optional: Tailwind CSS processing
+  tailwind: {
+    input: './src/App.css',
+    output: './src/App.processed.css',
+  },
+
+  // Optional: Verbose logging
+  verbose: true,
+});
+```
+
+**Minimal Configuration:**
+
+```typescript
+import { buildForDioxus } from '@deckyfx/dioxus-react-bridge/build';
+
+// Just specify where to copy the bundle
+await buildForDioxus({
+  dioxusAssetsPath: '../my-dioxus-app/assets/react'
+});
 ```
 
 Run build:
@@ -214,14 +278,36 @@ Run build:
 bun run build.ts
 ```
 
-### Step 7: Copy Bundle to Dioxus
+**Development Watch Mode:**
 
-```bash
-# Copy the bundle to Dioxus assets
-cp react-app/dist/index.js ../my-app/assets/react/bundle.js
+Create `watch.ts` for automatic rebuilding during development:
+
+```typescript
+import { watchForDioxus } from '@deckyfx/dioxus-react-bridge/build';
+
+await watchForDioxus({
+  dioxusAssetsPath: '../my-dioxus-app/assets/react',
+  verbose: true
+});
 ```
 
-### Step 8: Run Your App
+Run watch mode:
+
+```bash
+bun run watch.ts
+```
+
+### Step 7: Run Your App
+
+The build utility automatically copies the bundle to your Dioxus assets directory (if `dioxusAssetsPath` is specified).
+
+If you didn't use `dioxusAssetsPath`, manually copy:
+
+```bash
+cp react-app/dist/bundle.js ../my-app/assets/react/bundle.js
+```
+
+### Step 8: Start Dioxus
 
 ```bash
 cd my-app
@@ -229,6 +315,96 @@ dx serve
 ```
 
 ## API Reference
+
+### Build Utility
+
+The package includes a configurable build utility to simplify bundling React apps for Dioxus.
+
+#### `buildForDioxus(config?)`
+
+Main build function that handles Tailwind CSS processing, bundling, and copying to Dioxus assets.
+
+```typescript
+import { buildForDioxus } from '@deckyfx/dioxus-react-bridge/build';
+
+await buildForDioxus({
+  entrypoint: './src/index.tsx',
+  outdir: './dist',
+  outputFilename: 'bundle.js',
+  dioxusAssetsPath: '../my-dioxus-app/assets/react',
+  minify: true,
+  tailwind: {
+    input: './src/App.css',
+    output: './src/App.processed.css',
+    options: '--minify'
+  },
+  loaders: {
+    '.png': 'file',
+    '.svg': 'file'
+  },
+  verbose: true
+});
+```
+
+**Configuration Options:**
+
+| Option | Type | Default | Description |
+|--------|------|---------|-------------|
+| `entrypoint` | `string` | `'./src/index.tsx'` | Entry point for your React app |
+| `outdir` | `string` | `'./dist'` | Output directory |
+| `outputFilename` | `string` | `'bundle.js'` | Output filename |
+| `dioxusAssetsPath` | `string` | `undefined` | Path to Dioxus assets directory |
+| `minify` | `boolean` | `true` | Enable minification |
+| `target` | `string` | `'browser'` | Build target (`'browser'`, `'bun'`, `'node'`) |
+| `tailwind` | `object` | `undefined` | Tailwind CSS configuration |
+| `tailwind.input` | `string` | `'./src/App.css'` | Tailwind input file |
+| `tailwind.output` | `string` | `'./src/App.processed.css'` | Tailwind output file |
+| `tailwind.options` | `string` | `'--minify'` | Tailwind CLI options |
+| `loaders` | `object` | See defaults | Custom file loaders |
+| `external` | `string[]` | `[]` | Packages to exclude from bundle |
+| `define` | `object` | `{}` | Environment variables to define |
+| `customBunConfig` | `object` | `{}` | Custom Bun build configuration |
+| `verbose` | `boolean` | `false` | Enable verbose logging |
+
+**Default Loaders:**
+- `.css` → `'text'` (inlined as string)
+- `.svg`, `.png`, `.jpg`, `.jpeg`, `.gif`, `.webp` → `'file'` (base64 encoded)
+- `.woff`, `.woff2`, `.ttf`, `.otf`, `.eot` → `'file'` (base64 encoded)
+
+#### `watchForDioxus(config?)`
+
+Watch mode for automatic rebuilding during development.
+
+```typescript
+import { watchForDioxus } from '@deckyfx/dioxus-react-bridge/build';
+
+await watchForDioxus({
+  dioxusAssetsPath: '../my-dioxus-app/assets/react',
+  verbose: true
+});
+```
+
+**Features:**
+- Watches all files in `src/` directory recursively
+- Automatic rebuild on file changes
+- Ignores `node_modules` and processed files
+- Initial build on start
+
+#### `createBuildConfig(config)`
+
+Create a reusable build configuration with defaults applied.
+
+```typescript
+import { createBuildConfig, buildForDioxus } from '@deckyfx/dioxus-react-bridge/build';
+
+const myConfig = createBuildConfig({
+  dioxusAssetsPath: '../my-app/assets/react',
+  minify: process.env.NODE_ENV === 'production',
+  verbose: process.env.DEBUG === 'true'
+});
+
+await buildForDioxus(myConfig);
+```
 
 ### Components
 
@@ -351,6 +527,8 @@ await start('ipc://process/video', {
 
 ### Type Exports
 
+#### Main Types
+
 ```typescript
 import type {
   IpcFetchOptions,
@@ -361,7 +539,68 @@ import type {
   StreamingTaskOptions,
   StreamingTaskState,
   DioxusBridge,
-} from 'dioxus-react-bridge';
+  IPCBridgeInstance,
+} from '@deckyfx/dioxus-react-bridge';
+```
+
+#### Global Type Definitions
+
+Import global type definitions for complete TypeScript support of Dioxus-injected APIs:
+
+```typescript
+// Import in your entry file
+import '@deckyfx/dioxus-react-bridge/global';
+
+// Now you get full type safety for:
+window.dioxusBridge.fetch('ipc://endpoint');  // ✓ Fully typed
+window.ipc.postMessage(JSON.stringify({...})); // ✓ Fully typed
+window.showDXToast?.('Title', 'Message', 'success', 3000); // ✓ Fully typed
+window.interpreter?.scrollTo(id, options);    // ✓ Fully typed (internal API)
+```
+
+**Available Global Types:**
+
+- **`window.dioxusBridge`** - Main IPC bridge with HTTP-like fetch API
+  - `fetch<T>(url, options?)` - Make IPC requests
+  - `rustEmit(channel, data)` - Emit events to React (called by Rust)
+  - `IPCBridge` - Event system for pub/sub
+  - `ipc.send(data)` - Low-level send
+  - `ipc.hasIPCBridge()` - Check for event system
+
+- **`window.ipc`** - Low-level IPC channel
+  - `postMessage(message)` - Send raw IPC message to Rust
+
+- **`window.interpreter`** - Dioxus virtual DOM interpreter (internal, advanced use only)
+  - DOM manipulation: `scroll`, `scrollTo`, `setFocus`, `getClientRect`
+  - Scroll getters: `getScrollHeight`, `getScrollLeft`, `getScrollTop`, `getScrollWidth`
+  - Edit management: `enqueueBytes`, `flushQueuedBytes`, `rafEdits`
+  - Drag & drop: `handleWindowsDragDrop`, `handleWindowsDragOver`, `handleWindowsDragLeave`
+
+- **`window.showDXToast()`** - Show toast notification
+- **`window.scheduleDXToast()`** - Schedule toast after reload
+- **`window.closeDXToast()`** - Close current toast
+
+**Example with Full Type Safety:**
+
+```typescript
+import '@deckyfx/dioxus-react-bridge/global';
+
+// All of these have full IntelliSense and type checking!
+async function example() {
+  // Main IPC bridge
+  const response = await window.dioxusBridge.fetch<{ result: number }>(
+    'ipc://calculator/fibonacci?number=10'
+  );
+  console.log(response.body.result); // ✓ TypeScript knows this is a number
+
+  // Toast notifications
+  window.showDXToast?.('Success', 'Calculation complete!', 'success', 3000);
+
+  // Event system
+  window.dioxusBridge.IPCBridge?.on('rust:heartbeat').subscribe({
+    next: (data) => console.log(data)
+  });
+}
 ```
 
 ## Architecture

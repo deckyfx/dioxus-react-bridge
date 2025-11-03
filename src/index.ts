@@ -4,9 +4,28 @@
  * React hooks and components for Dioxus IPC communication.
  * Provides HTTP-like fetch API and event system for React ↔ Rust communication.
  *
+ * ## Global Type Definitions
+ *
+ * For TypeScript support of `window.dioxusBridge` and Dioxus-injected APIs,
+ * import the global types in your entry file:
+ *
+ * ```typescript
+ * import '@deckyfx/dioxus-react-bridge/global';
+ * ```
+ *
+ * Or add to tsconfig.json:
+ * ```json
+ * {
+ *   "compilerOptions": {
+ *     "types": ["@deckyfx/dioxus-react-bridge/global"]
+ *   }
+ * }
+ * ```
+ *
  * @example
  * ```tsx
- * import { IPCReady, RustIPCProvider, useRustIPC } from 'dioxus-react-bridge';
+ * import { IPCReady, RustIPCProvider, useRustIPC } from '@deckyfx/dioxus-react-bridge';
+ * import '@deckyfx/dioxus-react-bridge/global'; // For window.dioxusBridge types
  *
  * function App() {
  *   return (
