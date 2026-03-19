@@ -1,5 +1,7 @@
 # dioxus-react-bridge
 
+> **DEPRECATED** — This repository is moving to [dx-react/bridge](https://github.com/dx-react/bridge). This repo will be archived once the migration is complete.
+
 React hooks and components for seamless IPC communication with Dioxus Rust backend.
 
 [![npm version](https://img.shields.io/npm/v/dioxus-react-bridge.svg)](https://www.npmjs.com/package/dioxus-react-bridge)
