@@ -152,26 +152,40 @@ serde_json = "1.0"
 
 ```rust
 use dioxus::prelude::*;
-use dioxus_ipc_bridge::prelude::*;
+use deckyfx_dioxus_react_integration::prelude::*;
+use std::time::Duration;
+
+const REACT_DIR: Asset = asset!("/assets/react");
 
 fn main() {
-    // Initialize IPC bridge
-    let bridge = IpcBridge::builder()
-        .timeout(std::time::Duration::from_secs(30))
-        .build();
-
-    bridge.initialize();
-
-    // Launch Dioxus app
-    dioxus::launch(app);
+    dioxus::launch(App);
 }
 
-fn app() -> Element {
+#[component]
+fn App() -> Element {
+    let bridge = IpcBridge::builder()
+        .timeout(Duration::from_secs(30))
+        .build();
+
+    let manifest = ReactManifest::from_json(
+        include_str!("../assets/react/metadata.json")
+    ).expect("invalid metadata.json");
+
+    let router = use_signal(|| {
+        IpcRouter::builder()
+            .route("GET", "/hello/:name", Box::new(HelloHandler))
+            .build()
+    });
+
+    use_effect(move || {
+        router.read().start();
+    });
+
     rsx! {
-        // Your Dioxus UI
-        ReactContainer {
-            bundle: asset!("/assets/react/bundle.js"),
-            mount_id: "react-root"
+        ReactApp {
+            dir: REACT_DIR,
+            manifest: manifest,
+            bridge: bridge,
         }
     }
 }
@@ -652,15 +666,16 @@ Contributions welcome! Please open an issue or PR.
 
 ## License
 
-MIT © 2025 dioxus-react-bridge contributors
+MIT © 2025-2026 dioxus-react-bridge contributors
 
 ## Related Projects
 
+- [dioxus-react-example](https://github.com/deckyfx/dioxus-react-example) - Complete working example app
+- [dioxus-ipc-bridge](https://github.com/deckyfx/LearningDioxus) - Rust side of IPC bridge
+- [dioxus-react-integration](https://github.com/deckyfx/LearningDioxus) - React container component (`ReactApp`)
 - [Dioxus](https://github.com/DioxusLabs/dioxus) - Rust UI framework
-- [dioxus-ipc-bridge](https://github.com/your-username/dioxus-ipc-bridge) - Rust side of IPC bridge
-- [dioxus-react-integration](https://github.com/your-username/dioxus-react-integration) - React container component
 
 ## Support
 
-- GitHub Issues: [Report bugs](https://github.com/your-username/dioxus-react-bridge/issues)
-- Discussions: [Ask questions](https://github.com/your-username/dioxus-react-bridge/discussions)
+- GitHub Issues: [Report bugs](https://github.com/deckyfx/dioxus-react-bridge/issues)
+- Discussions: [Ask questions](https://github.com/deckyfx/dioxus-react-bridge/discussions)
