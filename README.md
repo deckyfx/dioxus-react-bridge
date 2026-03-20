@@ -2,6 +2,8 @@
 
 > **DEPRECATED** — This repository is moving to [dx-react/bridge](https://github.com/dx-react/bridge). This repo will be archived once the migration is complete.
 
+> **Compatibility**: Currently tested with **Dioxus 0.7.3**
+
 React hooks and components for seamless IPC communication with Dioxus Rust backend.
 
 [![npm version](https://img.shields.io/npm/v/dioxus-react-bridge.svg)](https://www.npmjs.com/package/dioxus-react-bridge)
@@ -143,9 +145,9 @@ Add to `Cargo.toml`:
 ```toml
 [dependencies]
 dioxus = "0.7.0"
-dioxus-ipc-bridge = { path = "../dioxus-ipc-bridge" }
-dioxus-ipc-bridge-macros = { path = "../dioxus-ipc-bridge-macros" }
-dioxus-react-integration = { path = "../dioxus-react-integration" }
+deckyfx-dioxus-ipc-bridge = "0.2"
+deckyfx-dioxus-ipc-bridge-macros = "0.2"
+deckyfx-dioxus-react-integration = "0.2"
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
 ```
@@ -672,9 +674,10 @@ MIT © 2025-2026 dioxus-react-bridge contributors
 
 ## Related Projects
 
-- [dioxus-react-example](https://github.com/deckyfx/dioxus-react-example) - Complete working example app
-- [dioxus-ipc-bridge](https://github.com/deckyfx/LearningDioxus) - Rust side of IPC bridge
-- [dioxus-react-integration](https://github.com/deckyfx/LearningDioxus) - React container component (`ReactApp`)
+- [deckyfx/dioxus-react-example](https://github.com/deckyfx/dioxus-react-example) - Complete working example app
+- [deckyfx/dioxus-ipc-bridge](https://github.com/deckyfx/dioxus-ipc-bridge) - Rust side of IPC bridge
+- [deckyfx/dioxus-ipc-bridge-macros](https://github.com/deckyfx/dioxus-ipc-bridge-macros) - Proc macros for route handlers
+- [deckyfx/dioxus-react-integration](https://github.com/deckyfx/dioxus-react-integration) - React container component (`ReactApp`)
 - [Dioxus](https://github.com/DioxusLabs/dioxus) - Rust UI framework
 
 ## Support

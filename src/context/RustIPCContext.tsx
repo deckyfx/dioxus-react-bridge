@@ -57,7 +57,7 @@ export function RustIPCProvider({ children }: { children: React.ReactNode }) {
     const originalRustEmit = window.dioxusBridge?.rustEmit;
     if (window.dioxusBridge) {
       const customRustEmit = (channel: string, data: any) => {
-        console.log('[RustIPCContext] Received:', channel, data);
+        console.log(`[RustIPCContext] Received: ${channel} – ${JSON.stringify(data)}`);
 
         // Forward all emissions to IPCBridge for event subscribers
         if (window.dioxusBridge.IPCBridge) {

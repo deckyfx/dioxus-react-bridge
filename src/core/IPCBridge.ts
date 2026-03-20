@@ -64,7 +64,7 @@ class IPCBridge {
    * ```
    */
   emit(channel: string, data: any): void {
-    console.log(`[IPCBridge] Emit → ${channel}`, data);
+    console.log(`[IPCBridge] Emit → ${channel} – ${JSON.stringify(data)}`);
     this.eventBridge.emit(channel, data);
   }
 

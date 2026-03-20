@@ -31,7 +31,7 @@
     "build": "bun run bundle.ts",
     "build:npm": "tsc && cp src/global.d.ts dist/global.d.ts",
     "clean": "rm -rf dist",
-    "prepublishOnly": "bun run clean && bun run build:npm"
+    "prepublishOnly": "bun run clean && bun run build"
   },
   "peerDependencies": {
     "react": ">=16.8.0",
@@ -42,8 +42,6 @@
     "@types/node": "^24.9.2",
     "@types/react": ">=16.8.0",
     "@types/react-dom": ">=16.8.0",
-    "react": ">=16.8.0",
-    "react-dom": ">=16.8.0",
     "typescript": "^5.9.3"
   },
   "keywords": [
